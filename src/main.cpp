@@ -1,92 +1,176 @@
 #include "project.hpp"
 #include <iostream>
+#include <string>
 
 using namespace std;
 
 int main() {
+    InventoryItem items[MAX_INVENTORY_ITEMS];
+
+    int count = loadInventoryFromFile(
+        "data/inventory.txt",
+        items,
+        MAX_INVENTORY_ITEMS
+    );
+
+    ActivityLog activityLog;
+
+    activityLog.addActivity(
+        "Loaded inventory from data/inventory.txt"
+    );
+
     int choice = -1;
 
-    cout << "CISC 192 Final Project Sample" << endl;
-    cout << "Sample code is provided only as an example." << endl;
-    cout << "Delete or replace the sample code before final submission." << endl;
+    cout << "CISC 192 Final Project" << endl;
+    cout << "Inventory Manager" << endl;
+    cout << "Loaded " << count << " item(s)." << endl;
 
     do {
         printMenu();
         cin >> choice;
 
         while (!isValidMenuChoice(choice)) {
-            cout << "Invalid choice. Enter 0-4: ";
+            cout << "Invalid choice. Enter 0-6: ";
             cin >> choice;
         }
 
         switch (choice) {
             case 1: {
-                Student student("A123", "Alex");
-                student.getScoreList().addScore(90.0);
-                student.getScoreList().addScore(80.0);
-                student.getScoreList().addScore(100.0);
-                student.getScoreList().sortAscending();
+                printInventory(items, count);
 
-                printStudent(student);
-                cout << "Score 100 found at index "
-                     << student.getScoreList().findScore(100.0)
-                     << endl;
+                activityLog.addActivity(
+                    "Displayed inventory"
+                );
 
                 break;
             }
 
             case 2: {
-                TaskList tasks;
-                tasks.insertFront(Task("study", 5));
-                tasks.insertFront(Task("project", 4));
-                tasks.markTaskComplete("study");
+                string sku;
 
-                cout << "Task count: " << tasks.countTasks() << endl;
-                cout << "Removed completed tasks: "
-                     << tasks.removeCompletedTasks()
-                     << endl;
-                cout << "Remaining task count: " << tasks.countTasks() << endl;
+                cout << "Enter SKU: ";
+                cin >> sku;
+
+                int index =
+                    findItemBySku(items, count, sku);
+
+                if (index == -1) {
+                    cout << "Item not found." << endl;
+                } else {
+                    cout << "Item found:" << endl;
+                    cout << "SKU: "
+                         << items[index].sku
+                         << endl;
+
+                    cout << "Name: "
+                         << items[index].name
+                         << endl;
+
+                    cout << "Quantity: "
+                         << items[index].quantity
+                         << endl;
+
+                    cout << "Price: "
+                         << items[index].price
+                         << endl;
+
+                    cout << "Total value: "
+                         << calculateItemValue(items[index])
+                         << endl;
+                }
+
+                activityLog.addActivity(
+                    "Searched for SKU " + sku
+                );
 
                 break;
             }
 
             case 3: {
-                InventoryItem items[MAX_INVENTORY_ITEMS];
-                int count = InventoryReport::readInventoryFile(
-                    "data/inventory.txt",
-                    items,
-                    MAX_INVENTORY_ITEMS
-                );
+                InventoryItem newItem;
 
-                cout << "Read " << count << " inventory item(s)." << endl;
-                cout << "Total inventory value: "
-                     << InventoryReport::calculateTotalInventoryValue(items, count)
-                     << endl;
+                cout << "Enter SKU: ";
+                cin >> newItem.sku;
 
-                if (InventoryReport::writeInventoryReport(
-                        "inventory_report.txt",
+                cout << "Enter item name: ";
+                cin >> newItem.name;
+
+                cout << "Enter quantity: ";
+                cin >> newItem.quantity;
+
+                while (!isValidQuantity(newItem.quantity)) {
+                    cout << "Invalid quantity. Enter 0 or greater: ";
+                    cin >> newItem.quantity;
+                }
+
+                cout << "Enter price: ";
+                cin >> newItem.price;
+
+                while (!isValidPrice(newItem.price)) {
+                    cout << "Invalid price. Enter 0 or greater: ";
+                    cin >> newItem.price;
+                }
+
+                if (addInventoryItem(
                         items,
-                        count
+                        count,
+                        MAX_INVENTORY_ITEMS,
+                        newItem
                     )) {
-                    cout << "Report written to inventory_report.txt" << endl;
+
+                    cout << "Item added." << endl;
+
+                    activityLog.addActivity(
+                        "Added item " + newItem.sku
+                    );
+
+                } else {
+                    cout << "Unable to add item. "
+                         << "The SKU may already exist."
+                         << endl;
                 }
 
                 break;
             }
 
-            case 4:
-                cout << "Use this sample only as an example. "
-                     << "Delete or replace sample code before submission."
-                     << endl;
-                break;
+            case 4: {
+                sortInventoryByValue(items, count);
 
-            case 0:
+                cout << "Inventory sorted from highest "
+                     << "value to lowest value."
+                     << endl;
+
+                activityLog.addActivity(
+                    "Sorted inventory by value"
+                );
+
+                break;
+            }
+
+            case 5: {
+                activityLog.printActivities();
+                break;
+            }
+
+            case 6: {
+                printInventorySummary(items, count);
+
+                activityLog.addActivity(
+                    "Displayed inventory summary"
+                );
+
+                break;
+            }
+
+            case 0: {
                 cout << "Goodbye!" << endl;
                 break;
+            }
 
-            default:
+            default: {
                 cout << "Unexpected choice." << endl;
                 break;
+            }
         }
 
     } while (choice != 0);
