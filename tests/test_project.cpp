@@ -7,162 +7,216 @@
 
 using namespace std;
 
-bool nearlyEqual(double actual, double expected, double tolerance = 0.0001) {
+bool nearlyEqual(
+    double actual,
+    double expected,
+    double tolerance = 0.0001
+) {
     return fabs(actual - expected) <= tolerance;
 }
 
-void createTestInventoryFile(string filename) {
-    ofstream out(filename);
-
-    out << "A100 Apples 10 1.50" << endl;
-    out << "B200 Bread 5 3.25" << endl;
-    out << "C300 Cereal 8 4.75" << endl;
-
-    out.close();
-}
-
+// =====================================
 // Week 1: Program Basics
+// =====================================
+
 void testWeek1ProgramBasics() {
-    ScoreList scores;
-    scores.addScore(80.0);
-    scores.addScore(90.0);
+    InventoryItem item = {
+        "A100",
+        "Apples",
+        10,
+        1.50
+    };
 
-    double average = scores.getAverage();
+    double value = calculateItemValue(item);
 
-    assert(nearlyEqual(average, 85.0));
-    assert(Student::determineLetterGrade(95.0) == 'A');
-    assert(Student::determineLetterGrade(65.0) == 'D');
+    assert(nearlyEqual(value, 15.0));
+
+    InventoryItem items[2] = {
+        {"A100", "Apples", 10, 1.50},
+        {"B200", "Bread", 5, 3.25}
+    };
+
+    double total =
+        calculateTotalInventoryValue(items, 2);
+
+    assert(nearlyEqual(total, 31.25));
 }
 
+// =====================================
 // Week 2: Decisions and Loops
-void testWeek2DecisionsAndLoops() {
-    assert(ScoreList::isValidScore(0.0));
-    assert(ScoreList::isValidScore(100.0));
-    assert(!ScoreList::isValidScore(-1.0));
-    assert(!ScoreList::isValidScore(101.0));
+// =====================================
 
-    assert(Task::isValidPriority(1));
-    assert(Task::isValidPriority(5));
-    assert(!Task::isValidPriority(0));
-    assert(!Task::isValidPriority(6));
+void testWeek2DecisionsAndLoops() {
+    assert(isValidQuantity(0));
+    assert(isValidQuantity(10));
+    assert(!isValidQuantity(-1));
+
+    assert(isValidPrice(0.0));
+    assert(isValidPrice(5.25));
+    assert(!isValidPrice(-2.0));
 
     assert(isValidMenuChoice(0));
-    assert(isValidMenuChoice(4));
-    assert(!isValidMenuChoice(5));
+    assert(isValidMenuChoice(6));
+    assert(!isValidMenuChoice(7));
+    assert(!isValidMenuChoice(-1));
 }
 
+// =====================================
 // Week 3: Functions and Program Design
+// =====================================
+
 void testWeek3FunctionsAndProgramDesign() {
-    ScoreList scores;
-    scores.addScore(70.0);
-    scores.addScore(80.0);
-    scores.addScore(90.0);
+    InventoryItem item = {
+        "X100",
+        "Keyboard",
+        4,
+        25.0
+    };
 
-    assert(nearlyEqual(scores.getTotal(), 240.0));
-    assert(nearlyEqual(scores.getAverage(), 80.0));
+    double result = calculateItemValue(item);
 
-    Student student("A123", "Alex");
-    assert(student.getId() == "A123");
-    assert(student.getName() == "Alex");
+    assert(nearlyEqual(result, 100.0));
+
+    item.quantity = -1;
+
+    assert(nearlyEqual(
+        calculateItemValue(item),
+        0.0
+    ));
 }
 
-// Week 4: Arrays, Searching, and Sorting
+// =====================================
+// Week 4: Arrays, Searching, Sorting
+// =====================================
+
 void testWeek4ArraysSearchingSorting() {
-    ScoreList scores;
-    scores.addScore(88.0);
-    scores.addScore(72.5);
-    scores.addScore(100.0);
-    scores.addScore(91.0);
+    InventoryItem items[3] = {
+        {"A100", "Apples", 10, 1.50},
+        {"B200", "Bread", 5, 3.25},
+        {"C300", "Cereal", 8, 4.75}
+    };
 
-    assert(scores.findScore(100.0) == 2);
-    assert(scores.findScore(50.0) == -1);
+    assert(
+        findItemBySku(items, 3, "B200") == 1
+    );
 
-    scores.sortAscending();
+    assert(
+        findItemBySku(items, 3, "Z999") == -1
+    );
 
-    assert(nearlyEqual(scores.getScoreAt(0), 72.5));
-    assert(nearlyEqual(scores.getScoreAt(1), 88.0));
-    assert(nearlyEqual(scores.getScoreAt(2), 91.0));
-    assert(nearlyEqual(scores.getScoreAt(3), 100.0));
+    sortInventoryByValue(items, 3);
+
+    assert(items[0].sku == "C300");
+    assert(items[1].sku == "B200");
+    assert(items[2].sku == "A100");
 }
 
+// =====================================
 // Week 5: Strings and Structures
+// =====================================
+
 void testWeek5StringsAndStructures() {
-    Student student("A123", "Alex");
+    InventoryItem item;
 
-    assert(Student::isValidId("A123"));
-    assert(!Student::isValidId("a123"));
-    assert(student.getId() == "A123");
-    assert(student.getName() == "Alex");
+    item.sku = "D400";
+    item.name = "Donuts";
+    item.quantity = 6;
+    item.price = 2.50;
 
-    InventoryItem item = {"B200", "Bread", 5, 3.25};
-    assert(item.sku == "B200");
-    assert(item.name == "Bread");
-    assert(item.quantity == 5);
+    assert(item.sku == "D400");
+    assert(item.name == "Donuts");
+    assert(item.quantity == 6);
+    assert(nearlyEqual(item.price, 2.50));
+
+    InventoryItem items[5];
+    int count = 0;
+
+    assert(
+        addInventoryItem(
+            items,
+            count,
+            5,
+            item
+        )
+    );
+
+    assert(count == 1);
+    assert(items[0].name == "Donuts");
 }
 
-// Week 6: Simple Linked Task List
-void testWeek6SimpleLinkedTaskList() {
-    TaskList tasks;
+// =====================================
+// Week 6: Pointers, Dynamic Memory,
+// Linked Lists
+// =====================================
 
-    tasks.insertFront(Task("homework", 3));
-    tasks.insertFront(Task("study", 5));
-    tasks.insertFront(Task("project", 4));
+void testWeek6PointersDynamicMemoryLinkedLists() {
+    ActivityLog log;
 
-    assert(tasks.countTasks() == 3);
-    assert(tasks.findTask("study") != nullptr);
-    assert(tasks.findTask("missing") == nullptr);
+    assert(log.isEmpty());
 
-    assert(tasks.markTaskComplete("homework"));
-    assert(tasks.markTaskComplete("project"));
+    log.addActivity("Added A100");
+    log.addActivity("Searched B200");
 
-    int removed = tasks.removeCompletedTasks();
+    assert(!log.isEmpty());
+    assert(log.countActivities() == 2);
 
-    assert(removed == 2);
-    assert(tasks.countTasks() == 1);
-    assert(tasks.findTask("study") != nullptr);
-    assert(tasks.findTask("homework") == nullptr);
+    assert(
+        log.containsActivity("Added A100")
+    );
 
-    tasks.clear();
-    assert(tasks.isEmpty());
+    assert(
+        log.containsActivity("Searched B200")
+    );
+
+    assert(
+        !log.containsActivity("Missing activity")
+    );
+
+    log.clear();
+
+    assert(log.isEmpty());
+    assert(log.countActivities() == 0);
 }
 
-// Week 7: File-Based Inventory Report
-void testWeek7FileBasedInventoryReport() {
-    string inputFilename = "tests/resources/test_inventory_input.txt";
-    string outputFilename = "tests/resources/test_inventory_report_output.txt";
+// =====================================
+// Week 7: File I/O and Integration
+// =====================================
 
-    createTestInventoryFile(inputFilename);
+void testWeek7FileIOAndIntegration() {
+    string filename =
+        "tests/resources/test_inventory_input.txt";
+
+    ofstream output(filename);
+
+    output << "A100 Apples 10 1.50" << endl;
+    output << "B200 Bread 5 3.25" << endl;
+    output << "C300 Cereal 8 4.75" << endl;
+
+    output.close();
 
     InventoryItem items[10];
-    int count = InventoryReport::readInventoryFile(inputFilename, items, 10);
+
+    int count = loadInventoryFromFile(
+        filename,
+        items,
+        10
+    );
 
     assert(count == 3);
+
     assert(items[0].sku == "A100");
-    assert(items[2].name == "Cereal");
+    assert(items[1].name == "Bread");
+    assert(items[2].quantity == 8);
 
-    assert(nearlyEqual(InventoryReport::calculateItemValue(items[0]), 15.0));
-    assert(nearlyEqual(InventoryReport::calculateTotalInventoryValue(items, count), 69.25));
-
-    assert(InventoryReport::findItemBySku(items, count, "B200") == 1);
-    assert(InventoryReport::findItemBySku(items, count, "Z999") == -1);
-    assert(InventoryReport::findHighestValueItemIndex(items, count) == 2);
-
-    bool wroteReport = InventoryReport::writeInventoryReport(outputFilename, items, count);
-    assert(wroteReport);
-
-    ifstream in(outputFilename);
-    assert(in.is_open());
-
-    string contents;
-    string line;
-
-    while (getline(in, line)) {
-        contents += line + "\n";
-    }
-
-    assert(contents.find("Inventory Report") != string::npos);
-    assert(contents.find("A100") != string::npos);
-    assert(contents.find("Total inventory value") != string::npos);
+    assert(
+        nearlyEqual(
+            calculateTotalInventoryValue(
+                items,
+                count
+            ),
+            69.25
+        )
+    );
 }
 
 int main() {
@@ -171,9 +225,11 @@ int main() {
     testWeek3FunctionsAndProgramDesign();
     testWeek4ArraysSearchingSorting();
     testWeek5StringsAndStructures();
-    testWeek6SimpleLinkedTaskList();
-    testWeek7FileBasedInventoryReport();
+    testWeek6PointersDynamicMemoryLinkedLists();
+    testWeek7FileIOAndIntegration();
 
-    cout << "All corrected final project template tests passed!" << endl;
+    cout << "All Inventory Manager tests passed!"
+         << endl;
+
     return 0;
 }

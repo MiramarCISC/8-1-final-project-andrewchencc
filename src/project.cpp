@@ -5,209 +5,31 @@
 
 using namespace std;
 
-// ===============================
-// ScoreList
-// ===============================
+// =====================================
+// ActivityLog linked list
+// =====================================
 
-ScoreList::ScoreList() {
-    count = 0;
-
-    for (int i = 0; i < 10; i++) {
-        scores[i] = 0.0;
-    }
-}
-
-bool ScoreList::addScore(double score) {
-    if (!isValidScore(score) || count >= 10) {
-        return false;
-    }
-
-    scores[count] = score;
-    count++;
-
-    return true;
-}
-
-int ScoreList::getCount() const {
-    return count;
-}
-
-double ScoreList::getScoreAt(int index) const {
-    if (index < 0 || index >= count) {
-        return 0.0;
-    }
-
-    return scores[index];
-}
-
-double ScoreList::getTotal() const {
-    double total = 0.0;
-
-    for (int i = 0; i < count; i++) {
-        total += scores[i];
-    }
-
-    return total;
-}
-
-double ScoreList::getAverage() const {
-    if (count == 0) {
-        return 0.0;
-    }
-
-    return getTotal() / count;
-}
-
-int ScoreList::findScore(double target) const {
-    for (int i = 0; i < count; i++) {
-        if (scores[i] == target) {
-            return i;
-        }
-    }
-
-    return -1;
-}
-
-void ScoreList::sortAscending() {
-    for (int start = 0; start < count - 1; start++) {
-        int minIndex = start;
-
-        for (int i = start + 1; i < count; i++) {
-            if (scores[i] < scores[minIndex]) {
-                minIndex = i;
-            }
-        }
-
-        double temp = scores[start];
-        scores[start] = scores[minIndex];
-        scores[minIndex] = temp;
-    }
-}
-
-bool ScoreList::isValidScore(double score) {
-    return score >= 0.0 && score <= 100.0;
-}
-
-// ===============================
-// Student
-// ===============================
-
-Student::Student() {
-    id = "";
-    name = "";
-}
-
-Student::Student(string studentId, string studentName) {
-    id = studentId;
-    name = studentName;
-}
-
-string Student::getId() const {
-    return id;
-}
-
-string Student::getName() const {
-    return name;
-}
-
-ScoreList& Student::getScoreList() {
-    return scoreList;
-}
-
-const ScoreList& Student::getScoreList() const {
-    return scoreList;
-}
-
-double Student::getAverage() const {
-    return scoreList.getAverage();
-}
-
-char Student::getLetterGrade() const {
-    return determineLetterGrade(getAverage());
-}
-
-bool Student::isValidId(string id) {
-    return id.length() >= 3 && id[0] >= 'A' && id[0] <= 'Z';
-}
-
-char Student::determineLetterGrade(double average) {
-    if (average >= A_MINIMUM) {
-        return 'A';
-    } else if (average >= B_MINIMUM) {
-        return 'B';
-    } else if (average >= C_MINIMUM) {
-        return 'C';
-    } else if (average >= D_MINIMUM) {
-        return 'D';
-    } else {
-        return 'F';
-    }
-}
-
-// ===============================
-// Task and TaskList
-// ===============================
-
-Task::Task() {
-    description = "";
-    priority = 1;
-    completed = false;
-}
-
-Task::Task(string taskDescription, int taskPriority) {
-    description = taskDescription;
-
-    if (isValidPriority(taskPriority)) {
-        priority = taskPriority;
-    } else {
-        priority = 1;
-    }
-
-    completed = false;
-}
-
-string Task::getDescription() const {
-    return description;
-}
-
-int Task::getPriority() const {
-    return priority;
-}
-
-bool Task::isCompleted() const {
-    return completed;
-}
-
-void Task::markComplete() {
-    completed = true;
-}
-
-bool Task::isValidPriority(int priority) {
-    return priority >= 1 && priority <= 5;
-}
-
-TaskNode::TaskNode(Task task) {
-    data = task;
-    next = nullptr;
-}
-
-TaskList::TaskList() {
+ActivityLog::ActivityLog() {
     head = nullptr;
 }
 
-TaskList::~TaskList() {
+ActivityLog::~ActivityLog() {
     clear();
 }
 
-void TaskList::insertFront(Task task) {
-    TaskNode* newNode = new TaskNode(task);
+void ActivityLog::addActivity(string message) {
+    ActivityNode* newNode = new ActivityNode;
+
+    newNode->message = message;
     newNode->next = head;
+
     head = newNode;
 }
 
-int TaskList::countTasks() const {
+int ActivityLog::countActivities() const {
     int count = 0;
-    const TaskNode* current = head;
+
+    const ActivityNode* current = head;
 
     while (current != nullptr) {
         count++;
@@ -217,163 +39,88 @@ int TaskList::countTasks() const {
     return count;
 }
 
-TaskNode* TaskList::findTask(string description) {
-    TaskNode* current = head;
+bool ActivityLog::containsActivity(string message) const {
+    const ActivityNode* current = head;
 
     while (current != nullptr) {
-        if (current->data.getDescription() == description) {
-            return current;
+        if (current->message == message) {
+            return true;
         }
 
         current = current->next;
     }
 
-    return nullptr;
+    return false;
 }
 
-const TaskNode* TaskList::findTask(string description) const {
-    const TaskNode* current = head;
+void ActivityLog::printActivities() const {
+    if (head == nullptr) {
+        cout << "No activity recorded." << endl;
+        return;
+    }
+
+    cout << endl;
+    cout << "Activity History" << endl;
+
+    const ActivityNode* current = head;
 
     while (current != nullptr) {
-        if (current->data.getDescription() == description) {
-            return current;
-        }
-
+        cout << "- " << current->message << endl;
         current = current->next;
     }
-
-    return nullptr;
 }
 
-bool TaskList::markTaskComplete(string description) {
-    TaskNode* found = findTask(description);
-
-    if (found == nullptr) {
-        return false;
-    }
-
-    found->data.markComplete();
-    return true;
-}
-
-int TaskList::removeCompletedTasks() {
-    int removed = 0;
-
-    while (head != nullptr && head->data.isCompleted()) {
-        TaskNode* nodeToRemove = head;
-        head = head->next;
-        delete nodeToRemove;
-        removed++;
-    }
-
-    TaskNode* current = head;
-
-    while (current != nullptr && current->next != nullptr) {
-        if (current->next->data.isCompleted()) {
-            TaskNode* nodeToRemove = current->next;
-            current->next = nodeToRemove->next;
-            delete nodeToRemove;
-            removed++;
-        } else {
-            current = current->next;
-        }
-    }
-
-    return removed;
-}
-
-void TaskList::clear() {
-    TaskNode* current = head;
+void ActivityLog::clear() {
+    ActivityNode* current = head;
 
     while (current != nullptr) {
-        TaskNode* nextNode = current->next;
+        ActivityNode* nextNode = current->next;
+
         delete current;
+
         current = nextNode;
     }
 
     head = nullptr;
 }
 
-bool TaskList::isEmpty() const {
+bool ActivityLog::isEmpty() const {
     return head == nullptr;
 }
 
-// ===============================
-// InventoryReport
-// ===============================
+// =====================================
+// Validation
+// =====================================
 
-bool InventoryReport::isValidQuantity(int quantity) {
+bool isValidQuantity(int quantity) {
     return quantity >= 0;
 }
 
-bool InventoryReport::isValidPrice(double price) {
+bool isValidPrice(double price) {
     return price >= 0.0;
 }
 
-double InventoryReport::calculateItemValue(const InventoryItem& item) {
-    if (!isValidQuantity(item.quantity) || !isValidPrice(item.price)) {
+bool isValidMenuChoice(int choice) {
+    return choice >= 0 && choice <= 6;
+}
+
+// =====================================
+// Inventory calculations
+// =====================================
+
+double calculateItemValue(const InventoryItem& item) {
+    if (!isValidQuantity(item.quantity) ||
+        !isValidPrice(item.price)) {
         return 0.0;
     }
 
     return item.quantity * item.price;
 }
 
-int InventoryReport::readInventoryFile(string filename, InventoryItem items[], int maxItems) {
-    if (items == nullptr || maxItems <= 0) {
-        return 0;
-    }
-
-    ifstream in(filename);
-
-    if (!in.is_open()) {
-        return 0;
-    }
-
-    int count = 0;
-    InventoryItem item;
-
-    while (count < maxItems &&
-           in >> item.sku >> item.name >> item.quantity >> item.price) {
-        if (isValidQuantity(item.quantity) && isValidPrice(item.price)) {
-            items[count] = item;
-            count++;
-        }
-    }
-
-    return count;
-}
-
-bool InventoryReport::writeInventoryReport(string filename, const InventoryItem items[], int count) {
-    if (items == nullptr || count < 0) {
-        return false;
-    }
-
-    ofstream out(filename);
-
-    if (!out.is_open()) {
-        return false;
-    }
-
-    out << fixed << setprecision(2);
-    out << "Inventory Report" << endl;
-    out << "SKU Name Quantity Price Value" << endl;
-
-    for (int i = 0; i < count; i++) {
-        out << items[i].sku << " "
-            << items[i].name << " "
-            << items[i].quantity << " "
-            << items[i].price << " "
-            << calculateItemValue(items[i]) << endl;
-    }
-
-    out << "Total inventory value: "
-        << calculateTotalInventoryValue(items, count)
-        << endl;
-
-    return true;
-}
-
-double InventoryReport::calculateTotalInventoryValue(const InventoryItem items[], int count) {
+double calculateTotalInventoryValue(
+    const InventoryItem items[],
+    int count
+) {
     if (items == nullptr || count <= 0) {
         return 0.0;
     }
@@ -387,7 +134,15 @@ double InventoryReport::calculateTotalInventoryValue(const InventoryItem items[]
     return total;
 }
 
-int InventoryReport::findItemBySku(const InventoryItem items[], int count, string sku) {
+// =====================================
+// Searching
+// =====================================
+
+int findItemBySku(
+    const InventoryItem items[],
+    int count,
+    string sku
+) {
     if (items == nullptr || count <= 0) {
         return -1;
     }
@@ -401,7 +156,10 @@ int InventoryReport::findItemBySku(const InventoryItem items[], int count, strin
     return -1;
 }
 
-int InventoryReport::findHighestValueItemIndex(const InventoryItem items[], int count) {
+int findHighestValueItemIndex(
+    const InventoryItem items[],
+    int count
+) {
     if (items == nullptr || count <= 0) {
         return -1;
     }
@@ -409,7 +167,8 @@ int InventoryReport::findHighestValueItemIndex(const InventoryItem items[], int 
     int highestIndex = 0;
 
     for (int i = 1; i < count; i++) {
-        if (calculateItemValue(items[i]) > calculateItemValue(items[highestIndex])) {
+        if (calculateItemValue(items[i]) >
+            calculateItemValue(items[highestIndex])) {
             highestIndex = i;
         }
     }
@@ -417,29 +176,186 @@ int InventoryReport::findHighestValueItemIndex(const InventoryItem items[], int 
     return highestIndex;
 }
 
-// ===============================
-// Menu helpers
-// ===============================
+// =====================================
+// Adding items
+// =====================================
 
-bool isValidMenuChoice(int choice) {
-    return choice >= 0 && choice <= 4;
+bool addInventoryItem(
+    InventoryItem items[],
+    int& count,
+    int maxItems,
+    InventoryItem item
+) {
+    if (items == nullptr ||
+        count < 0 ||
+        count >= maxItems) {
+        return false;
+    }
+
+    if (item.sku.empty() ||
+        item.name.empty() ||
+        !isValidQuantity(item.quantity) ||
+        !isValidPrice(item.price)) {
+        return false;
+    }
+
+    if (findItemBySku(items, count, item.sku) != -1) {
+        return false;
+    }
+
+    items[count] = item;
+    count++;
+
+    return true;
 }
+
+// =====================================
+// Sorting
+// =====================================
+
+void sortInventoryByValue(
+    InventoryItem items[],
+    int count
+) {
+    if (items == nullptr || count <= 1) {
+        return;
+    }
+
+    for (int start = 0; start < count - 1; start++) {
+        int highestIndex = start;
+
+        for (int i = start + 1; i < count; i++) {
+            if (calculateItemValue(items[i]) >
+                calculateItemValue(items[highestIndex])) {
+                highestIndex = i;
+            }
+        }
+
+        InventoryItem temp = items[start];
+        items[start] = items[highestIndex];
+        items[highestIndex] = temp;
+    }
+}
+
+// =====================================
+// File input
+// =====================================
+
+int loadInventoryFromFile(
+    string filename,
+    InventoryItem items[],
+    int maxItems
+) {
+    if (items == nullptr || maxItems <= 0) {
+        return 0;
+    }
+
+    ifstream input(filename);
+
+    if (!input.is_open()) {
+        return 0;
+    }
+
+    int count = 0;
+    InventoryItem item;
+
+    while (count < maxItems &&
+           input >> item.sku
+                 >> item.name
+                 >> item.quantity
+                 >> item.price) {
+
+        if (isValidQuantity(item.quantity) &&
+            isValidPrice(item.price)) {
+            items[count] = item;
+            count++;
+        }
+    }
+
+    input.close();
+
+    return count;
+}
+
+// =====================================
+// Output functions
+// =====================================
+
+void printInventory(
+    const InventoryItem items[],
+    int count
+) {
+    if (items == nullptr || count <= 0) {
+        cout << "No inventory items." << endl;
+        return;
+    }
+
+    cout << endl;
+    cout << left
+         << setw(10) << "SKU"
+         << setw(15) << "Name"
+         << right
+         << setw(10) << "Quantity"
+         << setw(12) << "Price"
+         << setw(12) << "Value"
+         << endl;
+
+    cout << fixed << setprecision(2);
+
+    for (int i = 0; i < count; i++) {
+        cout << left
+             << setw(10) << items[i].sku
+             << setw(15) << items[i].name
+             << right
+             << setw(10) << items[i].quantity
+             << setw(12) << items[i].price
+             << setw(12) << calculateItemValue(items[i])
+             << endl;
+    }
+}
+
+void printInventorySummary(
+    const InventoryItem items[],
+    int count
+) {
+    cout << fixed << setprecision(2);
+
+    cout << endl;
+    cout << "Inventory Summary" << endl;
+    cout << "Number of items: " << count << endl;
+
+    cout << "Total inventory value: $"
+         << calculateTotalInventoryValue(items, count)
+         << endl;
+
+    int highestIndex =
+        findHighestValueItemIndex(items, count);
+
+    if (highestIndex != -1) {
+        cout << "Highest value item: "
+             << items[highestIndex].sku
+             << " "
+             << items[highestIndex].name
+             << " ($"
+             << calculateItemValue(items[highestIndex])
+             << ")"
+             << endl;
+    }
+}
+
+// =====================================
+// Menu
+// =====================================
 
 void printMenu() {
     cout << endl;
-    cout << "Final Project Sample Menu" << endl;
-    cout << "1. Demonstrate student scores" << endl;
-    cout << "2. Demonstrate linked task list" << endl;
-    cout << "3. Demonstrate inventory report" << endl;
-    cout << "4. Show instructions" << endl;
+    cout << "Inventory Manager" << endl;
+    cout << "1. Display inventory" << endl;
+    cout << "2. Search by SKU" << endl;
+    cout << "3. Add inventory item" << endl;
+    cout << "4. Sort inventory by value" << endl;
+    cout << "5. Show activity history" << endl;
+    cout << "6. Show inventory summary" << endl;
     cout << "0. Exit" << endl;
     cout << "Choice: ";
-}
-
-void printStudent(const Student& student) {
-    cout << student.getId() << " "
-         << student.getName() << " "
-         << "Average: " << student.getAverage() << " "
-         << "Grade: " << student.getLetterGrade()
-         << endl;
 }
